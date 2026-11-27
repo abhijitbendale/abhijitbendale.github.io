@@ -5,7 +5,7 @@
     "group": "Two Platforms",
     "image": "blog-images/chatsutra-title.avif",
     "excerpt": "ChatSUTRA is multilingual AI assistant, powered by SUTRA models, and serving 50+ languages for natural conversations and advanced AI features on iOS, Android and Web. Within short time, it crossed 1M+ users worldwide.",
-    "readMore": "https://www.two.ai/blog/announcing-chatsutra",
+    "readMore": "20250311-twoai-chatsutra-blog.md",
     "__manifestOrder": 0
   },
   {
@@ -23,7 +23,7 @@
     "group": "Two Platforms",
     "image": "blog-images/sutra-avatar-title.webp",
     "excerpt": "SUTRA Avatar is a video foundation model service that enabled the creation of lifelike, customizable digital avatars with real-time video calling capabilities at scale on mobile devices. It is designed for enterprise applications across customer service, education, entertainment etc.",
-    "readMore": "https://www.two.ai/blog/announcing-sutra-avatar",
+    "readMore": "20240807-twoai-sutraavatar-blog.md",
     "__manifestOrder": 2
   },
   {
@@ -32,7 +32,7 @@
     "group": "Two Platforms",
     "image": "blog-images/multilingualtokenizer-title.avif",
     "excerpt": "We designed and trained a multilingual tokenizer for SUTRA to reduce the computational cost of LLMs while efficiently supporting diverse languages with a balanced vocabulary. The tokenizer improved representation efficiency and model performance, particularly for non-English languages, making multilingual LLMs more practical and cost-effective to train and serve.",
-    "readMore": "https://www.two.ai/blog/understanding-sutra-s-multilingual-tokenizer",
+    "readMore": "20240523-twoai-multilingualtokenizer-blog.md",
     "__manifestOrder": 3
   },
   {
@@ -41,7 +41,7 @@
     "group": "Two Platforms",
     "image": "blog-images/sutra-title.png",
     "excerpt": "A cutting-edge multilingual AI architecture designed to deliver exceptional performance across 50+ languages. By separating concept learning from language learning, SUTRA enhances scalability, efficiency, and multilingual capabilities, setting a new standard for generative AI models.",
-    "readMore": "https://www.two.ai/blog/introducing-sutra",
+    "readMore": "20240420-twoai-introducingsutra-blog.md",
     "__manifestOrder": 4
   },
   {
@@ -59,7 +59,7 @@
     "group": "Two Platforms",
     "image": "blog-images/fundraise-title.avif",
     "excerpt": "Our team is exhilarated to have raised a funding round of $20M with investments from Jio and NAVER.",
-    "readMore": "https://www.two.ai/blog/announcing-our-20m-seed-round",
+    "readMore": "20220202-twoai-fundraise-blog.md",
     "__manifestOrder": 6
   },
   {

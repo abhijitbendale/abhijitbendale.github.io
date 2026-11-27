@@ -661,7 +661,10 @@
     const contentContainer = document.getElementById("content");
     const PROJECTS_DATA_PATH = "assets/projects/projects-data.json";
     const MEDIA_BASE_PATH = "assets/projects/";
-    const mediaState = { entries: [] };
+    const VALID_TABS = new Set(["about", "publications", "media"]);
+    const LEGACY_TAB_MAP = { patents: "publications", experience: "about" };
+    const mediaState = { entries: [], requestedPost: null };
+    let currentTab = null;
 
     function escapeHtml(text) {
       return String(text)
@@ -678,6 +681,34 @@
       if (/^(https?:)?\/\//i.test(normalized) || normalized.startsWith("/")) return normalized;
       if (normalized.startsWith("assets/")) return normalized;
       return `${MEDIA_BASE_PATH}${normalized.replace(/^\.\//, "")}`;
+    }
+
+    function parseRoute() {
+      const hash = (location.hash || "").slice(1);
+      const [rawTab = "about", queryString = ""] = hash.split("?");
+      const tab = VALID_TABS.has(rawTab) ? rawTab : (LEGACY_TAB_MAP[rawTab] || "about");
+      const params = new URLSearchParams(queryString);
+      return {
+        tab,
+        mediaPost: tab === "media" ? params.get("post") : null
+      };
+    }
+
+    function updateRoute(tabId, postFile, historyMethod, fromMediaList = false) {
+      const hash = postFile
+        ? `#media?post=${encodeURIComponent(postFile)}`
+        : `#${tabId}`;
+      const state = {
+        tab: tabId,
+        postFile: postFile || null,
+        fromMediaList
+      };
+
+      if (historyMethod === "push") {
+        history.pushState(state, "", hash);
+      } else if (historyMethod === "replace") {
+        history.replaceState(state, "", hash);
+      }
     }
 
     function parseManifest(markdownText) {
@@ -871,7 +902,7 @@
         const teaserSrc = projectPath(entry.image);
         const isInternalPost = entry.readMore.endsWith(".md");
         const readMoreHtml = isInternalPost
-          ? `<button class="media-card__readmore" data-post="${encodeURIComponent(entry.readMore)}">[ READ MORE ]</button>`
+          ? `<a class="media-card__readmore" href="#media?post=${encodeURIComponent(entry.readMore)}" data-post="${encodeURIComponent(entry.readMore)}">[ READ MORE ]</a>`
           : `<a class="media-card__readmore" href="${escapeHtml(entry.readMore)}" target="_blank" rel="noopener noreferrer">[ READ MORE ]</a>`;
 
         return `
@@ -898,10 +929,12 @@
 
       root.innerHTML = sectionsHtml;
 
-      root.querySelectorAll("[data-post]").forEach(button => {
-        button.addEventListener("click", async () => {
-          const postFile = decodeURIComponent(button.getAttribute("data-post"));
-          await renderMediaPost(postFile);
+      root.querySelectorAll("[data-post]").forEach(link => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const postFile = decodeURIComponent(link.getAttribute("data-post"));
+          updateRoute("media", postFile, "push", true);
+          renderMediaPost(postFile);
         });
       });
       setupImageLightbox();
@@ -920,6 +953,12 @@
           <article class="media-post">${postHtml}</article>
         `;
         root.querySelector(".media-back-btn").addEventListener("click", () => {
+          if (history.state?.fromMediaList) {
+            history.back();
+            return;
+          }
+
+          updateRoute("media", null, "replace");
           renderMediaCards(mediaState.entries);
         });
         setupImageLightbox();
@@ -953,7 +992,13 @@
           root.innerHTML = `<p class="media-status">No project cards available yet.</p>`;
           return;
         }
-        renderMediaCards(entries);
+        const requestedPost = mediaState.requestedPost;
+        mediaState.requestedPost = null;
+        if (requestedPost) {
+          renderMediaPost(requestedPost);
+        } else {
+          renderMediaCards(entries);
+        }
       } catch (jsonError) {
         console.warn("Failed to load project data JSON, falling back to markdown manifest", jsonError);
 
@@ -990,7 +1035,13 @@
             root.innerHTML = `<p class="media-status">No project cards available yet.</p>`;
             return;
           }
-          renderMediaCards(entries);
+          const requestedPost = mediaState.requestedPost;
+          mediaState.requestedPost = null;
+          if (requestedPost) {
+            renderMediaPost(requestedPost);
+          } else {
+            renderMediaCards(entries);
+          }
         } catch (error) {
           console.error(error);
           root.innerHTML = `<p class="media-status">Unable to load project cards. Please try again.</p>`;
@@ -999,7 +1050,13 @@
     }
 
     // Function to load content from a specific page
-    function loadContent(tabId) {
+    function loadContent(tabId, { historyMethod = "push", mediaPost = null } = {}) {
+      currentTab = tabId;
+      mediaState.requestedPost = tabId === "media" ? mediaPost : null;
+      if (historyMethod) {
+        updateRoute(tabId, mediaPost, historyMethod);
+      }
+
       // Update active button styling
       buttons.forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
 
@@ -1040,9 +1097,6 @@
           console.error(error);
           contentContainer.innerHTML = `<p>Error loading content. Please try again.</p>`;
         });
-      
-      // Update the URL hash to remember which tab was selected
-      history.replaceState(null, "", "#" + tabId);
     }
 
     // Add click listeners to all tab buttons
@@ -1050,15 +1104,34 @@
       btn.addEventListener("click", () => loadContent(btn.dataset.tab));
     });
 
-    // When page loads, load the tab from the URL hash or default to 'about'
-    const validTabs = new Set(["about", "publications", "media"]);
-    const legacyTabMap = { patents: "publications", experience: "about" };
-    const hashTab = (location.hash || "#about").slice(1);
-    const initialTab = validTabs.has(hashTab)
-      ? hashTab
-      : (legacyTabMap[hashTab] || "about");
+    function renderRouteFromLocation() {
+      const route = parseRoute();
+      if (route.tab !== currentTab) {
+        loadContent(route.tab, { historyMethod: null, mediaPost: route.mediaPost });
+        return;
+      }
+
+      if (route.tab === "media") {
+        if (route.mediaPost) {
+          renderMediaPost(route.mediaPost);
+        } else if (mediaState.entries.length > 0) {
+          renderMediaCards(mediaState.entries);
+        }
+      }
+    }
+
+    window.addEventListener("popstate", renderRouteFromLocation);
+
+    // When page loads, load the tab and optional article from the URL.
+    const hasExplicitRoute = Boolean(location.hash);
+    const initialRoute = parseRoute();
     // Use setTimeout to ensure page layout is complete before loading
-    setTimeout(() => loadContent(initialTab), 100);
+    setTimeout(() => {
+      loadContent(initialRoute.tab, {
+        historyMethod: hasExplicitRoute ? "replace" : null,
+        mediaPost: initialRoute.mediaPost
+      });
+    }, 100);
 
     // Image lightbox setup: attach click handlers to images with class 'clickable-thumb'
     function setupImageLightbox() {
