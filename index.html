@@ -633,6 +633,7 @@
       <button class="tab-btn" data-tab="media">Projects / Media</button>
       <button class="tab-btn" data-tab="publications">Patents / Publications</button>
       <button class="tab-btn" data-tab="development">Code / Dev</button>
+      <button class="tab-btn" data-tab="collaborations">Collaborations &amp; Mentorship</button>
     </div>
 
     <!-- DYNAMIC CONTENT CONTAINER -->
@@ -661,7 +662,7 @@
     const contentContainer = document.getElementById("content");
     const PROJECTS_DATA_PATH = "assets/projects/projects-data.json";
     const MEDIA_BASE_PATH = "assets/projects/";
-    const VALID_TABS = new Set(["about", "publications", "media"]);
+    const VALID_TABS = new Set(["about", "publications", "media", "collaborations"]);
     const LEGACY_TAB_MAP = { patents: "publications", experience: "about" };
     const mediaState = { entries: [], requestedPost: null };
     let currentTab = null;
