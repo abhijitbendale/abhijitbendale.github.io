@@ -14,6 +14,8 @@ We are thrilled to introduce SUTRA Avatar, our cutting-edge virtual avatar model
 
 At the core of SUTRA Avatar lies its remarkable ability to create PixelReal visuals in high fidelity. Using proprietary machine learning technologies developed in-house, SUTRA Avatar takes visual and audio data from simple captures or existing datasets to create robust visual and voice models. With capabilities to produce digital characters in vivid 4K resolution, SUTRA Avatar sets a new industry standard for realism.
 
+![SUTRA Avatar architecture for real-time visual and voice generation](blog-images/sutra-avatar-architecture.png)
+
 Every nuance, from the subtle gestures to complex facial expressions, is animated perfectly in-sync with natural-sounding synthesized audio. This synchronization means that avatars not only look real but also behave in a manner that feels authentic and engaging. Imagine having a digital character in your presentation or video call that moves and talks just like a real person - SUTRA Avatar makes this a reality.
 
 ## Endless Customization and Expressions
